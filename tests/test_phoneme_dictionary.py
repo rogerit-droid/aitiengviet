@@ -16,7 +16,7 @@ class DictionaryTests(unittest.TestCase):
     def test_load_and_resolve_unicode(self):
         path = self.write("# Vietnamese\nmưa\tm uw1 @\n")
         dictionary = load_dictionary(path)
-        self.assertEqual(resolve_syllable("mu\u031b\u0300a", dictionary), ["m", "uw1", "@"])
+        self.assertEqual(resolve_syllable("mu\u031ba", dictionary), ["m", "uw1", "@"])
 
     def test_unknown_syllable_fails_closed(self):
         dictionary = {"mưa": ["m", "uw1", "@"]}
