@@ -1,0 +1,20 @@
+name: Python tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/diffsinger-v0.3"]
+
+jobs:
+  phoneme-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test existing Vietnamese syllable analysis
+        run: python -m unittest -v test_phonemes
+      - name: Test strict DiffSinger phoneme dictionary
+        run: python -m unittest discover -s tests -v
