@@ -28,7 +28,9 @@ def inspect_dictionary(path: str | Path) -> tuple[dict, dict[str, list[str]]]:
         raise ViCaDictionaryError(f"Dictionary not found: {source}")
 
     try:
-        document = yaml.safe_load(source.read_text(encoding="utf-8"))
+        # BaseLoader keeps Vietnamese syllables such as 'no' and 'co' as strings;
+        # YAML 1.1 safe_load otherwise coerces yes/no/on/off to booleans.
+        document = yaml.load(source.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     except (OSError, UnicodeError, yaml.YAMLError) as exc:
         raise ViCaDictionaryError(f"Cannot read ViCa YAML dictionary: {exc}") from exc
 
