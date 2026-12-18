@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+checkpoints/
+weights/
+models/*.ckpt
+models/*.pt
+models/*.pth
+outputs/
+tmp/
