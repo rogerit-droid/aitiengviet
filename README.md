@@ -55,4 +55,11 @@ Cấu hình đường dẫn tuyệt đối bằng biến môi trường `PHONGTH
 
 Chạy kiểm thử: `python -m unittest -v test_phonemes.py`.
 
-**Chưa hoàn tất:** chưa có checkpoint DiffSinger tiếng Việt được cấp phép nên chưa thể thực hiện hát người-like, phát âm chuẩn hay hòa âm thành một bản WAV hoàn chỉnh.
+## Nền tảng DiffSinger v0.3
+
+- `phoneme_dictionary.py` đọc từ điển âm tiết → phoneme theo định dạng tab-separated; chuẩn hóa Unicode NFC và từ chối mục trùng hoặc âm tiết chưa được checkpoint hỗ trợ.
+- `tests/test_phoneme_dictionary.py` bổ sung kiểm thử cho từ điển.
+- `configs/diffsinger-model.example.json` là manifest cấu hình mẫu cho acoustic model, vocoder, speaker và từ điển. Đây không phải trọng số mô hình.
+- `docs/DIFFSINGER_V03.md` mô tả pipeline DS → acoustic → vocoder → mixdown và kiến trúc inference worker từ xa.
+
+**Trạng thái v0.3:** mới hoàn thành nền tảng tích hợp và kiểm soát từ điển. Chưa có checkpoint tiếng Việt công khai/có giấy phép được xác minh; chưa có suy luận hát thật, dịch vụ GPU từ xa hoặc file WAV/MP3 hòa âm cuối cùng. Không được đánh dấu mô hình sẵn sàng cho tới khi kiểm tra được trọng số và chạy thử inference thành công.
