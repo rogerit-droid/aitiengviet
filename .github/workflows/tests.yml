@@ -20,5 +20,13 @@ jobs:
         run: python -m unittest -v test_phonemes
       - name: Test strict DiffSinger phoneme dictionary and ViCa audit
         run: python -m unittest discover -s tests -v
-      - name: Produce ViCa dictionary audit report
-        run: python vica_phonemizer.py data/phonemizers/vica/dsdict-vi.yaml
+      - name: Produce ViCa dictionary audit report (expected blocked state)
+        run: |
+          set +e
+          python vica_phonemizer.py data/phonemizers/vica/dsdict-vi.yaml
+          status=$?
+          set -e
+          if [ "$status" -ne 2 ]; then
+            echo "Expected ViCa audit exit code 2 while the upstream ao conflict remains; got $status"
+            exit 1
+          fi
