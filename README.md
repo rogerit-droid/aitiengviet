@@ -1,0 +1,58 @@
+# Phòng Thu: giao diện + cổng tích hợp DiffSinger
+
+**Trạng thái:** Bản ứng dụng khởi đầu chạy được, *chưa có giọng hát AI thực*. Không chứa trọng số mô hình tiếng Việt, dữ liệu giọng của ca sĩ hoặc bộ ngữ âm đã huấn luyện. Không phải bản thay thế Suno hoàn chỉnh. Nút "Tạo giọng AI" chỉ phát tiếng hát khi bạn cung cấp một mô hình SVS tiếng Việt hợp lệ thông qua bộ chuyển đổi.
+
+## Chạy
+
+Cần Python 3.9+. Trong thư mục dự án:
+
+```sh
+python server.py
+```
+
+Mở http://127.0.0.1:8765. Nhạc nền hoạt động trong trình duyệt, lưu bài dùng localStorage. Ứng dụng có manifest và service worker, nhưng cài đặt PWA tùy thuộc hỗ trợ trình duyệt; đường dẫn localhost là secure context trong trình duyệt hiện đại.
+
+## Tích hợp bộ máy hát tiếng Việt
+
+Dùng một mô hình SVS được **huấn luyện tiếng Việt và có quyền sử dụng hợp lệ**; mã nguồn DiffSinger đơn thuần và checkpoint tiếng Trung không tự hiểu tiếng Việt. Cần bộ chuẩn hóa chữ, G2P tiếng Việt giữ dấu thanh, ánh xạ phoneme/âm tiết sang duration/MIDI, acoustic checkpoint, vocoder, và engine suy luận đúng phiên bản checkpoint.
+
+Tạo một chương trình executable hay script nhận hai đối số:
+
+```text
+runner <đường-dẫn-json-đầu-vào> <đường-dẫn-wav-đầu-ra>
+```
+
+JSON đầu vào giả định:
+
+```json
+{"voice":"Nữ trầm","tempo":76,"notes":[{"lyric":"Mưa","midi":69,"start":0,"duration":0.7},{"lyric":"rơi","midi":67,"start":0.7,"duration":0.7}]}
+```
+
+Runner phải thực sự chuyển chữ thành phoneme/nguyên âm/phụ âm tiếng Việt và chạy model suy luận tạo PCM WAV. Dữ liệu phải có khoảng thời gian khớp bắt đầu của từng âm tiết; nếu mô hình cần format DS, hãy chuyển danh sách nốt thành DS trước khi suy luận. Không giả định rằng nhãn Nữ trầm/Nam trầm có checkpoint tương ứng: hãy kiểm tra mapping giọng hợp lệ trong runner.
+
+Cấu hình đường dẫn tuyệt đối bằng biến môi trường `PHONGTHU_SVS_RUNNER`, rồi khởi động server. Khi chưa cấu hình, API trả HTTP 503 với thông báo rõ ràng. Không có API bên ngoài và không cần khóa.
+
+## Các giới hạn của bản dựng
+
+- Nhạc nền Web Audio có tiến hợp âm, bass, trống mô phỏng; chưa trộn/mixdown bản nhạc nền và WAV do DiffSinger tạo thành một file chung.
+- Giai điệu là phác thảo theo quy tắc dấu thanh, chưa phải thuật toán sáng tác chuyên nghiệp.
+- Chưa hỗ trợ xuất MIDI/DS tự động từ ứng dụng hay điều chỉnh phoneme nâng cao.
+- Lưu phần sáng tác trên localStorage, không lưu file WAV giọng AI sau tải lại.
+- Frontend hiện luôn gọi backend cục bộ khi tạo giọng, nên không chạy suy luận AI khi mở HTML đơn lẻ.
+- Không dùng dữ liệu giọng, thu âm hay tên của ca sĩ thật nếu chưa được phép.
+
+## Tham khảo
+
+- https://github.com/openvpi/DiffSinger
+- https://github.com/anhuynh219/vietnamese_SVS
+
+## Bổ sung trong phiên bản 0.2
+
+- `vietnamese_g2p.py`: chuẩn hóa Unicode NFC, xác định sáu thanh điệu và tách **chữ viết** thành phụ âm đầu, phần vần, phụ âm cuối. Đây **không phải IPA** và không phải bộ G2P đã huấn luyện. Những âm như `qu`, `gi` được đánh dấu cần kiểm tra.
+- `/api/phonemes`: trả JSON âm tiết + thời điểm/nốt MIDI để kiểm tra và tải từ giao diện.
+- `/api/status`: cho biết đã khai báo runner hay chưa, không xác nhận chất lượng checkpoint.
+- `test_phonemes.py`: bốn kiểm thử cho dấu thanh, Unicode và thời điểm nốt.
+
+Chạy kiểm thử: `python -m unittest -v test_phonemes.py`.
+
+**Chưa hoàn tất:** chưa có checkpoint DiffSinger tiếng Việt được cấp phép nên chưa thể thực hiện hát người-like, phát âm chuẩn hay hòa âm thành một bản WAV hoàn chỉnh.
