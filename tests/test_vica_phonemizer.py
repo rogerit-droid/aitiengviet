@@ -69,11 +69,13 @@ class ViCaPhonemizerTests(unittest.TestCase):
             resolve_syllable("không-có", mapping)
 
     def test_upstream_vica_dictionary_is_currently_blocked_by_ao_conflict(self):
-        report, _ = inspect_dictionary(VICA_DICTIONARY)
+        report, mapping = inspect_dictionary(VICA_DICTIONARY)
         self.assertEqual(report["entry_count"], 4843)
         self.assertEqual(report["symbol_count"], 48)
         self.assertEqual(report["unknown_symbols"], [])
         self.assertEqual(report["malformed_entries"], [])
+        # YAML 1.1 treats bare "no" as boolean false; BaseLoader must retain it.
+        self.assertEqual(mapping["no"], ["vi/n", "vi/ao"])
         self.assertEqual(
             report["conflicts"],
             [{
