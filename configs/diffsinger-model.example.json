@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "engine": "openvpi-diffsinger-onnx",
+  "model_id": "REPLACE_WITH_VERIFIED_MODEL_ID",
+  "language": "vi",
+  "license": "REQUIRED: record the checkpoint and dataset license",
+  "acoustic": {
+    "config": "/models/vietnamese/config.yaml",
+    "checkpoint": "/models/vietnamese/acoustic.onnx"
+  },
+  "vocoder": {
+    "type": "NsfHifiGAN",
+    "config": "/models/vietnamese/vocoder.yaml",
+    "checkpoint": "/models/vietnamese/vocoder.onnx"
+  },
+  "dictionary": "/models/vietnamese/dictionary.txt",
+  "speakers": {
+    "default": 0
+  },
+  "sample_rate": 44100
+}

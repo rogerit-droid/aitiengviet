@@ -55,4 +55,29 @@ Cấu hình đường dẫn tuyệt đối bằng biến môi trường `PHONGTH
 
 Chạy kiểm thử: `python -m unittest -v test_phonemes.py`.
 
-**Chưa hoàn tất:** chưa có checkpoint DiffSinger tiếng Việt được cấp phép nên chưa thể thực hiện hát người-like, phát âm chuẩn hay hòa âm thành một bản WAV hoàn chỉnh.
+## Nền tảng DiffSinger v0.3
+
+- `phoneme_dictionary.py` đọc từ điển âm tiết → phoneme theo định dạng tab-separated; chuẩn hóa Unicode NFC và từ chối mục trùng hoặc âm tiết chưa được checkpoint hỗ trợ.
+- `tests/test_phoneme_dictionary.py` bổ sung kiểm thử cho từ điển.
+- `configs/diffsinger-model.example.json` là manifest cấu hình mẫu cho acoustic model, vocoder, speaker và từ điển. Đây không phải trọng số mô hình.
+- `docs/DIFFSINGER_V03.md` mô tả pipeline DS → acoustic → vocoder → mixdown và kiến trúc inference worker từ xa.
+
+**Trạng thái v0.3:** mới hoàn thành nền tảng tích hợp và kiểm soát từ điển. Chưa có checkpoint tiếng Việt công khai/có giấy phép được xác minh; chưa có suy luận hát thật, dịch vụ GPU từ xa hoặc file WAV/MP3 hòa âm cuối cùng. Không được đánh dấu mô hình sẵn sàng cho tới khi kiểm tra được trọng số và chạy thử inference thành công.
+
+
+## ViCa dictionary audit (v0.3 research integration)
+
+- The upstream ViCa DiffSinger YAML dictionary is pinned and copied verbatim to `data/phonemizers/vica/dsdict-vi.yaml`; see its attribution, license and data-availability notes in `data/phonemizers/vica/NOTICE.md`.
+- The public upstream repository contains the dictionary/documentation, not the 477 WAV recordings described by its README. No audio files are included or redistributed here.
+- `vica_phonemizer.py` validates the YAML schema, phoneme inventory and normalized grapheme mappings. It deliberately refuses runtime loading when the source is ambiguous.
+- The audit found one conflicting duplicate key, `ao`: `[Q, vi/a, vi/W]` versus `[Q, vi/ao]`. The source owner must clarify this before the dictionary can be enabled. The adapter does not guess.
+- CI installs PyYAML, runs the unit tests and emits the ViCa audit report. A passing test run means the safety checks behave as expected; it does **not** mean the ViCa dictionary is ready for singing inference.
+
+Run the audit locally:
+
+```sh
+python -m pip install -r requirements.txt
+python vica_phonemizer.py data/phonemizers/vica/dsdict-vi.yaml
+```
+
+The expected current result is exit code 2 with `ready: false`, because the source conflict is intentionally blocking inference.
