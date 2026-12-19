@@ -29,10 +29,17 @@
     $("charCount").textContent = $("ttsText").value.length;
   });
 
-  $("clear").addEventListener("click", () => {
+  // Keep the character counter and result panel in sync with native form reset.
+  form.addEventListener("reset", () => {
     $("charCount").textContent = "0";
-    $("jobStatus").textContent = "Đã xóa nội dung.";
-    $("jobStatus").className = "job";
+    $("resultPanel").hidden = true;
+    message($("jobStatus"), "Đã xóa nội dung.");
+    if (resultUrl) {
+      URL.revokeObjectURL(resultUrl);
+      resultUrl = null;
+    }
+    audio.removeAttribute("src");
+    audio.load();
   });
 
   form.addEventListener("submit", async (event) => {
