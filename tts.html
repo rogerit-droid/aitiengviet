@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7efe1">
+  <title>Phòng Thu · Giọng nói AI tiếng Việt</title>
+  <link rel="stylesheet" href="/tts.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div>
+        <a class="brand" href="/">Phòng Thu<span>.</span></a>
+        <p class="muted">Phòng tạo giọng nói tiếng Việt · ViZipVoice · CPU local</p>
+      </div>
+      <a class="back" href="/">← Trở về phòng sáng tác / DiffSinger</a>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">LOCAL VOICE STUDIO</p>
+      <h1>Văn bản thành giọng nói.</h1>
+      <p>Đọc văn bản tiếng Việt bằng giọng tham chiếu được phép sử dụng. Đây là TTS, không phải bộ máy hát theo giai điệu.</p>
+      <div id="runtimeStatus" class="status" role="status" aria-live="polite">Đang kiểm tra runtime…</div>
+    </section>
+
+    <form id="ttsForm" class="panel">
+      <section>
+        <h2>01 · Giọng tham chiếu</h2>
+        <p class="muted">Chọn file giọng nói sạch, một người nói, ít nhạc nền. Model chỉ dùng đoạn tối đa 3 giây để giới hạn RAM.</p>
+        <label for="referenceAudio">File âm thanh</label>
+        <input id="referenceAudio" name="reference_audio" type="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.aac,.wma,audio/*" required>
+        <div class="grid">
+          <div>
+            <label for="startSeconds">Bắt đầu tại (giây)</label>
+            <input id="startSeconds" name="start_seconds" type="number" min="0" max="3600" step="0.1" value="0">
+          </div>
+          <div>
+            <label for="numStep">Chất lượng / số bước</label>
+            <select id="numStep" name="num_step">
+              <option value="8">Nhanh hơn · 8</option>
+              <option value="12">Cân bằng · 12</option>
+              <option value="16" selected>Mặc định · 16</option>
+              <option value="20">Chất lượng cao hơn · 20</option>
+              <option value="24">Tối đa · 24</option>
+            </select>
+          </div>
+        </div>
+        <label for="promptText">Transcript chính xác của đoạn tham chiếu (tối đa 3 giây)</label>
+        <textarea id="promptText" name="prompt_text" rows="2" maxlength="500" placeholder="Nhập đúng những từ được nói trong đoạn 3 giây đã chọn…" required></textarea>
+        <p class="hint">Nếu chọn một bản ghi dài, hãy chọn thời điểm bắt đầu có lời nói rõ và nhập đúng phần lời tương ứng với đoạn 3 giây.</p>
+      </section>
+
+      <section>
+        <h2>02 · Nội dung cần đọc</h2>
+        <label for="ttsText">Văn bản tiếng Việt</label>
+        <textarea id="ttsText" name="text" rows="9" maxlength="5000" placeholder="Nhập nội dung tiếng Việt cần đọc. Có thể dùng nhiều dòng hoặc nhiều đoạn…" required></textarea>
+        <div class="grid">
+          <div>
+            <label for="speed">Tốc độ đọc</label>
+            <select id="speed" name="speed">
+              <option value="0.8">Chậm · 0.8×</option>
+              <option value="0.9">Hơi chậm · 0.9×</option>
+              <option value="1.0" selected>Bình thường · 1.0×</option>
+              <option value="1.1">Hơi nhanh · 1.1×</option>
+              <option value="1.2">Nhanh · 1.2×</option>
+            </select>
+          </div>
+          <div class="counter"><span id="charCount">0</span> / 5000 ký tự</div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="generate" class="primary" type="submit">Tạo giọng nói</button>
+        <button id="clear" type="reset">Xóa nội dung</button>
+      </div>
+      <div id="jobStatus" class="job" role="status" aria-live="polite">Chờ nội dung.</div>
+    </form>
+
+    <section id="resultPanel" class="panel result" hidden>
+      <div class="resultHead">
+        <div><p class="eyebrow">OUTPUT</p><h2>Giọng nói đã tạo</h2></div>
+        <a id="download" class="back" download="phong-thu-vietnamese-tts.wav">Tải WAV 24 kHz</a>
+      </div>
+      <audio id="audio" controls preload="metadata"></audio>
+      <p id="resultMeta" class="muted"></p>
+    </section>
+
+    <footer class="muted">
+      Chạy hoàn toàn trên máy cục bộ. File tham chiếu và nội dung không được gửi đến dịch vụ cloud bởi trang này.
+      Chỉ sử dụng giọng nói của bạn hoặc giọng đã được người nói cho phép.
+    </footer>
+  </main>
+  <script src="/tts.js" defer></script>
+</body>
+</html>
