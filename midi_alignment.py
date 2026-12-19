@@ -36,16 +36,16 @@ def align_notes(notes, dialect="north"):
         if syllable["needs_review"]:
             raise ValueError(f"Âm tiết '{lyric}' chưa phân tích chắc chắn; cần rà soát thủ công.")
         parts=[]
-        if syllable["onset"]: parts.append(("onset",f"O:{syllable['onset']}",0.18))
-        parts.append(("nucleus",f"V:{syllable['nucleus']}",0.68))
-        if syllable["coda"]: parts.append(("coda",f"C:{syllable['coda']}",0.14))
-        total=sum(p[2] for p in parts)
+        if syllable["onset"]: parts.append(("onset",f"O:{syllable['onset']}",syllable["onset_ipa_approx"],0.18))
+        parts.append(("nucleus",f"V:{syllable['nucleus']}",syllable["nucleus_ipa_approx"],0.68))
+        if syllable["coda"]: parts.append(("coda",f"C:{syllable['coda']}",syllable["coda_ipa_approx"],0.14))
+        total=sum(p[3] for p in parts)
         cursor=start
         segments=[]
-        for kind,symbol,weight in parts:
+        for kind,symbol,ipa_approx,weight in parts:
             span=duration*weight/total
             seg={"type":kind,"symbol":symbol,"start":round(cursor,6),"duration":round(span,6),
-                 "end":round(cursor+span,6),"midi":int(round(midi)),
+                 "end":round(cursor+span,6),"midi":int(round(midi)),"ipa_approx":ipa_approx,
                  "tone":syllable["tone"] if kind=="nucleus" else None}
             segments.append(seg); timeline.append({**seg,"note_index":index,"lyric":lyric}); cursor+=span
         aligned.append({"note_index":index,"lyric":lyric,"midi":int(round(midi)),
