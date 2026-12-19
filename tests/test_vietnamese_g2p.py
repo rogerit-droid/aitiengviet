@@ -19,7 +19,8 @@ class VietnameseG2PTests(unittest.TestCase):
     def test_diphthong_and_coda(self):
         x=analyze_syllable("tiếng")
         self.assertEqual((x["nucleus"],x["coda"]),("iê","ng"))
-        self.assertIn("V:iê",x["phoneme_tokens"])
+        self.assertIn("iə",x["phoneme_tokens"])
+        self.assertIn("V:iê",x["orthographic_tokens"])
     def test_hue_profile(self):
         self.assertEqual(analyze_syllable("rừng","central_hue")["dialect"],"central_hue")
     def test_invalid_dialect(self):
