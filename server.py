@@ -52,7 +52,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(notes, list) or not 1 <= len(notes) <= 1000:
                 return self.respond(400, {'error': 'Thiếu dãy nốt hợp lệ.'})
             for note in notes:
-                if not isinstance(note.get('lyric'), str) or len(note['lyric']) > 60 or not 0 <= float(note.get('midi', -1)) <= 127 or not 0 <= float(note.get('duration', -1)) <= 30 or not 0 <= float(note.get('start', -1)) <= 1800:
+                if not isinstance(note, dict) or not isinstance(note.get('lyric'), str) or len(note['lyric']) > 60 or not 0 <= float(note.get('midi', -1)) <= 127 or not 0 <= float(note.get('duration', -1)) <= 30 or not 0 <= float(note.get('start', -1)) <= 1800:
                     return self.respond(400, {'error': 'Nốt nhạc không hợp lệ.'})
             if self.path == '/api/phonemes':
                 aligned = align_notes(notes, dialect)
