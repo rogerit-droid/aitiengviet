@@ -85,5 +85,6 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond(500, {'error': 'Lỗi dịch vụ hát cục bộ.'})
 
 if __name__ == '__main__':
-    print('Phòng Thu: http://127.0.0.1:8765')
-    ThreadingHTTPServer(('127.0.0.1', 8765), Handler).serve_forever()
+    port = int(os.environ.get('PHONGTHU_PORT', '8765'))
+    print(f'Phòng Thu: http://127.0.0.1:{port}')
+    ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
