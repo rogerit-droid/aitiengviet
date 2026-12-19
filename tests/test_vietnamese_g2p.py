@@ -2,6 +2,43 @@ import unittest, unicodedata
 from vietnamese_g2p import analyze_syllable
 
 class VietnameseG2PTests(unittest.TestCase):
+
+    def test_extended_rimes_with_final_codas(self):
+        expected = {
+            "buông": ("b", "uô", "ng"),
+            "hương": ("h", "ươ", "ng"),
+            "riêng": ("r", "iê", "ng"),
+            "biết": ("b", "iê", "t"),
+            "tuốt": ("t", "uô", "t"),
+            "sườn": ("s", "ươ", "n"),
+            "thương": ("th", "ươ", "ng"),
+            "chiếc": ("ch", "iê", "c"),
+            "bướm": ("b", "ươ", "m"),
+            "bánh": ("b", "a", "nh"),
+            "sách": ("s", "a", "ch"),
+            "hoàng": ("h", "oa", "ng"),
+            "doanh": ("d", "oa", "nh"),
+            "khoanh": ("kh", "oa", "nh"),
+            "thoáng": ("th", "oa", "ng"),
+            "khoảng": ("kh", "oa", "ng"),
+            "tiếng": ("t", "iê", "ng"),
+            "giếng": ("gi", "iê", "ng"),
+            "nước": ("n", "ươ", "c"),
+            "mướp": ("m", "ươ", "p"),
+        }
+
+        for word, parts in expected.items():
+            with self.subTest(word=word):
+                result = analyze_syllable(word)
+                actual = (
+                    result["onset"],
+                    result["nucleus"],
+                    result["coda"],
+                )
+                self.assertEqual(actual, parts, result)
+                self.assertFalse(result["needs_review"], result)
+                self.assertTrue(result["phoneme_tokens"])
+
     def test_six_tones(self):
         self.assertEqual([analyze_syllable(w)["tone"] for w in ["ma","má","mà","mả","mã","mạ"]],
                          ["ngang","sac","huyen","hoi","nga","nang"])
@@ -64,5 +101,80 @@ class VietnameseG2PTests(unittest.TestCase):
         self.assertEqual(analyze_syllable("rừng","central_hue")["dialect"],"central_hue")
     def test_invalid_dialect(self):
         with self.assertRaises(ValueError): analyze_syllable("mưa","other")
+
+    def test_extended_onsets(self):
+        expected = {
+            "nghi": ("ngh", "i", ""),
+            "nghề": ("ngh", "ê", ""),
+            "nghiêng": ("ngh", "iê", "ng"),
+            "ngô": ("ng", "ô", ""),
+            "ngủ": ("ng", "u", ""),
+            "nhà": ("nh", "a", ""),
+            "nhường": ("nh", "ươ", "ng"),
+            "chê": ("ch", "ê", ""),
+            "chuối": ("ch", "uôi", ""),
+            "tre": ("tr", "e", ""),
+            "trăng": ("tr", "ă", "ng"),
+            "tha": ("th", "a", ""),
+            "thuốc": ("th", "uô", "c"),
+            "pha": ("ph", "a", ""),
+            "phượng": ("ph", "ươ", "ng"),
+        }
+
+        for word, expected_parts in expected.items():
+            with self.subTest(word=word):
+                result = analyze_syllable(word)
+                actual = (
+                    result["onset"],
+                    result["nucleus"],
+                    result["coda"],
+                )
+                self.assertEqual(actual, expected_parts, result)
+                self.assertFalse(result["needs_review"], result)
+
+    def test_extended_final_codas(self):
+        expected = {
+            "bác": ("a", "c"),
+            "ách": ("a", "ch"),
+            "ấm": ("â", "m"),
+            "ăn": ("ă", "n"),
+            "ăng": ("ă", "ng"),
+            "ánh": ("a", "nh"),
+            "áp": ("a", "p"),
+            "át": ("a", "t"),
+        }
+
+        for word, expected_parts in expected.items():
+            with self.subTest(word=word):
+                result = analyze_syllable(word)
+                actual = (result["nucleus"], result["coda"])
+                self.assertEqual(actual, expected_parts, result)
+                self.assertFalse(result["needs_review"], result)
+
+    def test_extended_onsets_across_dialects(self):
+        words = ["nghi", "ngô", "nhà", "chê", "tre", "tha", "pha"]
+
+        for dialect in ("north", "central_hue", "south"):
+            for word in words:
+                with self.subTest(word=word, dialect=dialect):
+                    result = analyze_syllable(word, dialect)
+                    self.assertTrue(result["onset"])
+                    self.assertFalse(result["needs_review"], result)
+                    self.assertEqual(result["dialect"], dialect)
+
+    def test_all_six_tones_are_detected(self):
+        expected = {
+            "ma": "ngang",
+            "má": "sac",
+            "mà": "huyen",
+            "mả": "hoi",
+            "mã": "nga",
+            "mạ": "nang",
+        }
+
+        for word, tone in expected.items():
+            with self.subTest(word=word):
+                result = analyze_syllable(word)
+                self.assertEqual(result["tone"], tone)
 
 if __name__=="__main__": unittest.main()
