@@ -1,6 +1,6 @@
 import unittest
 
-from local_tts import _parse_multipart, MAX_TEXT_CHARS
+from local_tts import _parse_multipart, _same_origin, MAX_TEXT_CHARS
 from vizipvoice_runner import _prepare_text
 import re
 
@@ -50,6 +50,21 @@ class LocalTtsMultipartTests(unittest.TestCase):
 
     def test_text_limit_is_bounded(self):
         self.assertEqual(MAX_TEXT_CHARS, 5000)
+
+    def test_local_host_is_allowed(self):
+        class Handler:
+            headers = {"Host": "127.0.0.1:8765", "Origin": "http://127.0.0.1:8765"}
+        self.assertTrue(_same_origin(Handler()))
+
+    def test_dns_rebinding_host_is_rejected(self):
+        class Handler:
+            headers = {"Host": "attacker.example:8765", "Origin": "http://attacker.example:8765"}
+        self.assertFalse(_same_origin(Handler()))
+
+    def test_cross_origin_is_rejected(self):
+        class Handler:
+            headers = {"Host": "127.0.0.1:8765", "Origin": "http://attacker.example"}
+        self.assertFalse(_same_origin(Handler()))
 
     def test_long_unpunctuated_text_is_split_for_cpu_memory(self):
         text = " ".join(["tiếng Việt"] * 100)
