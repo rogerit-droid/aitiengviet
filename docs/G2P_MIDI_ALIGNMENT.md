@@ -71,6 +71,18 @@ The tests cover all six tone labels, NFC/NFD equivalence, `gi` dialect profiles,
 `qu`, diphthong/coda preservation, MIDI segment ordering and duration sums,
 and invalid/overlapping input rejection.
 
+To preview the updated UI/API without stopping an existing ViZipVoice service on
+port 8765, start a second development server on port 8766:
+
+```powershell
+$env:PHONGTHU_PORT = "8766"
+& $PY server.py
+```
+
+Then open `http://127.0.0.1:8766`. This starts a separate web process; it does not
+replace or modify the ViZipVoice checkpoint. Avoid invoking TTS on the second
+process during this G2P-only validation.
+
 ## Known blockers
 
 - The vendored ViCa YAML still has the unresolved conflicting `ao` entry. Do not
