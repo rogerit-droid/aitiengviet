@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json, os, subprocess, sys
 from vietnamese_g2p import annotate_notes
-from local_tts import handle_tts, tts_status
+from local_tts import _same_origin, handle_tts, tts_status
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
@@ -23,6 +23,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/api/tts/status':
+            if not _same_origin(self):
+                return self.respond(403, {'error': 'Từ chối yêu cầu không phải localhost.'})
             return self.respond(200, tts_status())
         if self.path == '/api/status':
             runner = os.environ.get('PHONGTHU_SVS_RUNNER', '').strip()
