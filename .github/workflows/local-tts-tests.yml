@@ -1,0 +1,18 @@
+name: Local TTS API tests
+
+on:
+  push:
+    branches: [feature/vizipvoice-local-tts]
+  pull_request:
+    branches: [main, feature/diffsinger-v0.3]
+
+jobs:
+  local-tts-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test multipart parsing and upload validation
+        run: python -m unittest discover -s tests -p 'test_local_tts.py' -v
