@@ -82,11 +82,16 @@ def tts_status() -> dict:
 
 
 def _same_origin(handler) -> bool:
+    # The service is intentionally loopback-only on port 8765. Reject arbitrary
+    # Host headers as a defense against DNS-rebinding access from web pages.
+    host = handler.headers.get("Host", "").lower()
+    if host not in {"127.0.0.1:8765", "localhost:8765"}:
+        return False
     origin = handler.headers.get("Origin")
     if not origin:
         return True
     try:
-        return urlsplit(origin).netloc.lower() == handler.headers.get("Host", "").lower()
+        return urlsplit(origin).netloc.lower() == host
     except Exception:
         return False
 
