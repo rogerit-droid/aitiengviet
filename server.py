@@ -6,7 +6,8 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json, os, subprocess, sys
-from vietnamese_g2p import annotate_notes
+from midi_alignment import align_notes
+from vietnamese_g2p import DIALECTS
 from local_tts import _same_origin, handle_tts, tts_status
 
 ROOT = Path(__file__).resolve().parent
@@ -45,13 +46,22 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.respond(413, {'error': 'Dữ liệu quá lớn.'})
             data = json.loads(self.rfile.read(n))
             notes = data.get('notes')
+            dialect = data.get('dialect', 'north')
+            if dialect not in DIALECTS:
+                return self.respond(400, {'error': 'Giọng phát âm không hợp lệ.'})
             if not isinstance(notes, list) or not 1 <= len(notes) <= 1000:
                 return self.respond(400, {'error': 'Thiếu dãy nốt hợp lệ.'})
             for note in notes:
                 if not isinstance(note.get('lyric'), str) or len(note['lyric']) > 60 or not 0 <= float(note.get('midi', -1)) <= 127 or not 0 <= float(note.get('duration', -1)) <= 30 or not 0 <= float(note.get('start', -1)) <= 1800:
                     return self.respond(400, {'error': 'Nốt nhạc không hợp lệ.'})
             if self.path == '/api/phonemes':
-                return self.respond(200, {'notes': annotate_notes(notes), 'warning':'Phân tích chính tả thử nghiệm, không phải phoneme đầu vào của checkpoint.'})
+                aligned = align_notes(notes, dialect)
+                return self.respond(200, {
+                    'dialect': dialect,
+                    'notes': aligned['notes'],
+                    'alignment': {'segments': aligned['segments'], 'duration': aligned['duration']},
+                    'warning': aligned['warning'],
+                })
             with TemporaryDirectory() as tmp:
                 inp, out = Path(tmp)/'notes.json', Path(tmp)/'voice.wav'
                 inp.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
