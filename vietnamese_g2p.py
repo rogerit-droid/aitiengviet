@@ -67,7 +67,9 @@ def analyze_syllable(token, dialect="north"):
     return {
       "text":original,"normalized":plain,"onset":onset,"nucleus":nucleus,"coda":coda,
       "tone":tone,"dialect":dialect,
-      "phoneme_tokens":([f"O:{onset}"] if onset else []) + ([f"V:{nucleus}"] if nucleus else []) + ([f"C:{coda}"] if coda else []),
+      "orthographic_tokens":([f"O:{onset}"] if onset else []) + ([f"V:{nucleus}"] if nucleus else []) + ([f"C:{coda}"] if coda else []),
+      "phoneme_tokens":([onset_ipa] if onset_ipa else []) + ([vowel_ipa] if vowel_ipa else []) + ([coda_ipa] if coda_ipa else []),
+      "onset_ipa_approx":onset_ipa,"nucleus_ipa_approx":vowel_ipa or "","coda_ipa_approx":coda_ipa,
       "ipa_approx":ipa,"tone_contour_hint":list(TONE_CONTOURS[dialect][tone]),
       "ipa_is_approximate":True,"needs_review":needs_review
     }
