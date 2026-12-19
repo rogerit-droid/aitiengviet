@@ -59,7 +59,7 @@ class LocalTtsMultipartTests(unittest.TestCase):
         self.assertTrue(all(len(part) <= 81 for part in parts), [len(part) for part in parts])
 
     def test_section_labels_are_not_spoken(self):
-        prepared = _prepare_text("Verse 2\nĐây là một câu thử nghiệm\\n(ghi chú sân khấu)")
+        prepared = _prepare_text("Verse 2\nĐây là một câu thử nghiệm\n(ghi chú sân khấu)")
         self.assertNotIn("Verse", prepared)
         self.assertNotIn("ghi chú sân khấu", prepared)
         self.assertIn("Đây là một câu thử nghiệm", prepared)
