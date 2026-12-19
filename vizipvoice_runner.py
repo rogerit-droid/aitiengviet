@@ -35,10 +35,10 @@ def _windows_runtime_bootstrap() -> None:
         pass
 
 
-def _prepare_text(text: str) -> str:
+def _prepare_text(text: str, max_sentence_chars: int = 180) -> str:
     labels = {"intro", "verse", "verse 1", "verse 2", "verse 3",
               "chorus", "bridge", "outro", "pre-chorus", "post-chorus"}
-    lines = []
+    sentences = []
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
@@ -47,10 +47,25 @@ def _prepare_text(text: str) -> str:
             continue
         if line.startswith("(") and line.endswith(")") and len(line) <= 80:
             continue
-        if line[-1] not in ".!?。！？":
-            line += "."
-        lines.append(line)
-    return " ".join(lines)
+
+        # Preserve normal sentence boundaries, then hard-bound unusually long
+        # unpunctuated text to limit the model's attention memory on CPU.
+        parts = re.split(r"(?<=[.!?。！？])\\s+", line)
+        for part in parts:
+            words = part.split()
+            chunk = ""
+            for word in words:
+                candidate = (chunk + " " + word).strip()
+                if chunk and len(candidate) > max_sentence_chars:
+                    sentences.append(chunk.rstrip(" ,;:") + ".")
+                    chunk = word
+                else:
+                    chunk = candidate
+            if chunk:
+                if chunk[-1] not in ".!?。！？":
+                    chunk += "."
+                sentences.append(chunk)
+    return " ".join(sentences)
 
 
 def main(config_path: str) -> int:
