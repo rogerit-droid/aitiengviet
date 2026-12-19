@@ -12,6 +12,45 @@ class VietnameseG2PTests(unittest.TestCase):
         self.assertEqual(analyze_syllable("gia","north")["onset"],"gi")
         self.assertEqual(analyze_syllable("gia","north")["ipa_approx"].split()[0],"z")
         self.assertEqual(analyze_syllable("gia","south")["ipa_approx"].split()[0],"j")
+    def test_gi_standalone_vowel_and_tones(self):
+        expected = {
+            "gì": "huyen",
+            "gỉ": "hoi",
+            "gí": "sac",
+            "gĩ": "nga",
+            "gị": "nang",
+        }
+        for word, tone in expected.items():
+            for dialect in ("north", "central_hue", "south"):
+                with self.subTest(word=word, dialect=dialect):
+                    x = analyze_syllable(word, dialect)
+                    self.assertEqual(x["onset"], "gi")
+                    self.assertEqual(x["nucleus"], "i")
+                    self.assertEqual(x["tone"], tone)
+                    self.assertFalse(x["needs_review"])
+                    self.assertIn("i", x["phoneme_tokens"])
+
+    def test_giê_nucleus_and_coda(self):
+        for word, coda in (("giếng", "ng"), ("giết", "t"), ("giêng", "ng")):
+            with self.subTest(word=word):
+                x = analyze_syllable(word)
+                self.assertEqual((x["onset"], x["nucleus"], x["coda"]),
+                                 ("gi", "iê", coda))
+                self.assertIn("iə", x["phoneme_tokens"])
+                self.assertFalse(x["needs_review"])
+
+    def test_other_gi_vowels_unchanged(self):
+        expected = {
+            "gia": "a",
+            "giữa": "ưa",
+            "giỏi": "oi",
+            "giơ": "ơ",
+            "giữ": "ư",
+        }
+        for word, nucleus in expected.items():
+            with self.subTest(word=word):
+                self.assertEqual(analyze_syllable(word)["nucleus"], nucleus)
+
     def test_qu_and_final_coda(self):
         x=analyze_syllable("quốc")
         self.assertEqual((x["onset"],x["nucleus"],x["coda"]),("qu","ô","c"))

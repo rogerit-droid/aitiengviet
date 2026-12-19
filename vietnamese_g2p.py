@@ -48,6 +48,15 @@ def analyze_syllable(token, dialect="north"):
     rest = plain[len(onset):]
     coda = next((x for x in CODAS if rest.endswith(x) and len(rest)>len(x)), "")
     nucleus = rest[:-len(coda)] if coda else rest
+
+    # Vietnamese "gi" spelling: preserve the /i/ nucleus in standalone
+    # gi syllables and restore the iê nucleus before a written ê.
+    if onset == "gi":
+        if not rest:
+            nucleus = "i"
+        elif nucleus.startswith("ê"):
+            nucleus = "i" + nucleus
+
     valid = bool(nucleus) and all(ch in VOWELS for ch in nucleus)
     vowel_ipa = VOWEL_IPA.get(nucleus)
     needs_review = not valid or vowel_ipa is None or not original
