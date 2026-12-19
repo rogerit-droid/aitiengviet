@@ -1,6 +1,8 @@
 import unittest
 
 from local_tts import _parse_multipart, MAX_TEXT_CHARS
+from vizipvoice_runner import _prepare_text
+import re
 
 
 def multipart(fields, filename="voice.wav", file_bytes=b"RIFF" + b"\x00" * 40):
@@ -48,6 +50,19 @@ class LocalTtsMultipartTests(unittest.TestCase):
 
     def test_text_limit_is_bounded(self):
         self.assertEqual(MAX_TEXT_CHARS, 5000)
+
+    def test_long_unpunctuated_text_is_split_for_cpu_memory(self):
+        text = " ".join(["tiếng Việt"] * 100)
+        prepared = _prepare_text(text, max_sentence_chars=80)
+        parts = re.split(r"(?<=[.!?。！？])\\s+", prepared)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(part) <= 81 for part in parts), [len(part) for part in parts])
+
+    def test_section_labels_are_not_spoken(self):
+        prepared = _prepare_text("Verse 2\\nĐây là một câu thử nghiệm\\n(ghi chú sân khấu)")
+        self.assertNotIn("Verse", prepared)
+        self.assertNotIn("ghi chú sân khấu", prepared)
+        self.assertIn("Đây là một câu thử nghiệm", prepared)
 
 
 if __name__ == "__main__":
