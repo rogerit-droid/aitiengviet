@@ -50,7 +50,7 @@ def _prepare_text(text: str, max_sentence_chars: int = 180) -> str:
 
         # Preserve normal sentence boundaries, then hard-bound unusually long
         # unpunctuated text to limit the model's attention memory on CPU.
-        parts = re.split(r"(?<=[.!?。！？])\\s+", line)
+        parts = re.split(r"(?<=[.!?。！？])\s+", line)
         for part in parts:
             words = part.split()
             chunk = ""
